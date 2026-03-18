@@ -68,6 +68,50 @@ body{font-family:var(--sa);background:var(--bg);color:var(--tx);min-height:100vh
 .apill.on .sdot{background:var(--gr);box-shadow:0 0 5px var(--gr)}
 .hbtn{padding:5px 12px;background:transparent;border:1px solid var(--b1);border-radius:var(--r);color:var(--tx2);font-size:12px;cursor:pointer;transition:all var(--t);font-family:var(--sa)}
 .hbtn:hover{border-color:var(--b2);color:var(--tx)}
+/* ─── DESKTOP LAUNCHER BTN ─── */
+.lnchbtn{display:flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--b1);border-radius:var(--r);font-size:12px;cursor:pointer;transition:all var(--t);font-family:var(--sa);background:transparent;color:var(--tx2);white-space:nowrap}
+.lnchbtn:hover{border-color:var(--b2);color:var(--tx)}
+.lnchbtn.installed{border-color:rgba(52,211,153,.4);color:var(--gr);background:var(--gbg)}
+.lnchbtn.installed:hover{border-color:rgba(248,113,113,.4);color:var(--rd);background:var(--rbg)}
+/* ─── APP ICON ─── */
+.app-icon-card{width:72px;height:72px;object-fit:contain;border-radius:12px}
+.app-icon-list{width:28px;height:28px;object-fit:contain;border-radius:6px;flex-shrink:0}
+
+/* ─── SEARCH HISTORY PANEL ─── */
+#hist-panel{margin-bottom:20px;display:none}
+#hist-panel.open{display:block}
+.hist-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.hist-title{font-family:var(--mo);font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--tx3);display:flex;align-items:center;gap:6px}
+.hist-clear{font-family:var(--mo);font-size:10px;color:var(--tx3);cursor:pointer;background:none;border:none;padding:2px 6px;transition:color var(--t)}
+.hist-clear:hover{color:var(--rd)}
+.hist-list{display:flex;flex-direction:column;gap:7px}
+.hist-item{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r2);padding:11px 15px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all var(--t);position:relative;overflow:hidden}
+.hist-item:hover{border-color:var(--b2);background:var(--bg3)}
+.hist-item.scanning{border-color:var(--ac);background:var(--abg)}
+.hist-item.scanning::after{content:'';position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,transparent,var(--ac),transparent);animation:scanline 1.2s ease-in-out infinite}
+@keyframes scanline{0%{transform:translateX(-100%)}100%{transform:translateX(100%)};}
+.hi-ico{font-size:15px;flex-shrink:0;opacity:.6}
+.hi-info{flex:1;min-width:0}
+.hi-query{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hi-meta{font-family:var(--mo);font-size:10px;color:var(--tx3);margin-top:2px}
+.hi-prices{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.hi-prev{font-family:var(--mo);font-size:12px;color:var(--tx3);text-decoration:line-through}
+.hi-curr{font-family:var(--di);font-size:18px;font-weight:800}
+.hi-curr.same{color:var(--tx2)}
+.hi-curr.up{color:var(--rd)}
+.hi-curr.down{color:var(--gr)}
+.hi-delta{font-family:var(--mo);font-size:10px;padding:2px 7px;border-radius:100px;white-space:nowrap}
+.hi-delta.up{background:var(--rbg);color:var(--rd);border:1px solid rgba(248,113,113,.2)}
+.hi-delta.down{background:var(--gbg);color:var(--gr);border:1px solid rgba(52,211,153,.2)}
+.hi-delta.same{background:var(--bg3);color:var(--tx3);border:1px solid var(--b1)}
+.hi-rescan{font-size:11px;color:var(--ac3);font-family:var(--mo);flex-shrink:0;opacity:0;transition:opacity var(--t)}
+.hist-item:hover .hi-rescan{opacity:1}
+.hi-scanning-lbl{font-family:var(--mo);font-size:10px;color:var(--ac3);flex-shrink:0;animation:blink .7s ease-in-out infinite}
+/* price delta in main results banner */
+.delta-pill{display:inline-flex;align-items:center;gap:4px;font-family:var(--mo);font-size:11px;padding:3px 9px;border-radius:100px;margin-left:8px;vertical-align:middle}
+.delta-pill.down{background:var(--gbg);color:var(--gr);border:1px solid rgba(52,211,153,.25)}
+.delta-pill.up{background:var(--rbg);color:var(--rd);border:1px solid rgba(248,113,113,.25)}
+.delta-pill.same{background:var(--bg3);color:var(--tx3);border:1px solid var(--b1)}
 
 /* ─── HERO ─── */
 .hero{padding:50px 28px 32px;text-align:center;max-width:840px;margin:0 auto}
@@ -314,6 +358,9 @@ body{font-family:var(--sa);background:var(--bg);color:var(--tx);min-height:100vh
         <div class="sdot" id="sdot"></div>
         <span id="slabel">No API key</span>
       </div>
+      <button class="lnchbtn" id="lnchbtn" onclick="toggleLauncher()" title="Create or remove desktop launcher">
+        <span id="lnchico">🖥</span><span id="lnchtxt">Create Desktop Launcher</span>
+      </button>
       <button class="hbtn" onclick="showKM()">⚙ Settings</button>
     </div>
   </div>
@@ -365,6 +412,16 @@ body{font-family:var(--sa);background:var(--bg);color:var(--tx);min-height:100vh
   </div>
 
   <div id="res">
+
+    <!-- ══ SEARCH HISTORY PANEL ══ -->
+    <div id="hist-panel">
+      <div class="hist-hd">
+        <div class="hist-title">🕘 Recent Searches — click any to rescan</div>
+        <button class="hist-clear" onclick="clearHistory()">Clear all</button>
+      </div>
+      <div class="hist-list" id="hist-list"></div>
+    </div>
+
     <div id="es"><div class="es-i">🔍</div><div class="es-t">Ready to find real deals</div><div class="es-s">Search any product — Groq AI will research current prices across 12 retailers</div></div>
     <div id="ld">
       <div class="ld-h" id="ldh">Searching the web…</div>
@@ -463,17 +520,156 @@ function getLabel(r){return r.label||r.retailer_name;}
 let gKey=localStorage.getItem('pp_key')||'';
 let allRes=[],filtered=[],query='',afilt='all',freeOnly=false,curView='grid',saved=new Set();
 
+// Search history: array of { query, timestamp, bestTotal, results[] }
+// Stored in localStorage under 'pp_history'
+let searchHistory=[];
+
+function loadHistory(){
+  try{ searchHistory=JSON.parse(localStorage.getItem('pp_history')||'[]'); }
+  catch(_){ searchHistory=[]; }
+}
+
+function saveHistory(){
+  // Keep last 20 searches
+  localStorage.setItem('pp_history', JSON.stringify(searchHistory.slice(0,20)));
+}
+
+function addToHistory(q, results){
+  const available=results.filter(r=>!(r.item_price===0&&r.in_stock===false));
+  if(!available.length) return;
+  const bestTotal=Math.min(...available.map(r=>r.item_price+r.shipping));
+  const bestItem=available.find(r=>(r.item_price+r.shipping)===bestTotal);
+
+  // Find and preserve previous best price BEFORE removing the old entry
+  const existing=searchHistory.find(h=>h.query.toLowerCase()===q.toLowerCase());
+  const prevBestTotal=existing ? existing.bestTotal : undefined;
+
+  // Remove existing entry for same query to avoid duplicates
+  searchHistory=searchHistory.filter(h=>h.query.toLowerCase()!==q.toLowerCase());
+
+  // Build new entry — attach prevBestTotal only if price actually changed
+  const newEntry={
+    query:q,
+    timestamp:Date.now(),
+    bestTotal,
+    bestRetailer:bestItem?.retailer_name||'',
+    bestCondition:bestItem?.condition||'',
+    results: available.map(r=>({
+      retailer_id:r.retailer_id,
+      retailer_name:r.retailer_name,
+      item_price:r.item_price,
+      shipping:r.shipping,
+      total:r.item_price+r.shipping,
+      condition:r.condition,
+      product_name:r.product_name
+    }))
+  };
+
+  // Only set prevBestTotal if this is a rescan (existing entry found)
+  if(prevBestTotal !== undefined) newEntry.prevBestTotal = prevBestTotal;
+
+  searchHistory.unshift(newEntry);
+  saveHistory();
+  renderHistory();
+}
+
+function renderHistory(){
+  const panel=document.getElementById('hist-panel');
+  const list=document.getElementById('hist-list');
+  if(!searchHistory.length){ panel.classList.remove('open'); return; }
+  panel.classList.add('open');
+
+  list.innerHTML=searchHistory.map((h,idx)=>{
+    const ago=timeAgo(h.timestamp);
+    // Find if there's a previous scan of the same query (index > 0 means older scans)
+    // We store prevBestTotal when we rescan
+    const prev=h.prevBestTotal;
+    const curr=h.bestTotal;
+    const hasPrev=(prev!==undefined&&prev!==null&&prev!==curr);
+    const diff=hasPrev?curr-prev:0;
+    const dir=diff<-0.005?'down':diff>0.005?'up':'same';
+    const deltaStr=hasPrev?(dir==='down'?`▼ ${$$( Math.abs(diff))}`:`▲ ${$$(Math.abs(diff))}`):'';
+
+    return `<div class="hist-item" id="hi-${idx}" onclick="rescanHistory(${idx})">
+      <div class="hi-ico">🔍</div>
+      <div class="hi-info">
+        <div class="hi-query">${h.query}</div>
+        <div class="hi-meta">${ago} · Best: ${h.bestRetailer} · ${h.bestCondition}</div>
+      </div>
+      <div class="hi-prices">
+        ${hasPrev?`<div class="hi-prev">${$$(prev)}</div>`:''}
+        <div class="hi-curr ${dir}">${$$(curr)}</div>
+        ${hasPrev?`<div class="hi-delta ${dir}">${deltaStr}</div>`:'<div class="hi-delta same">First scan</div>'}
+      </div>
+      <div class="hi-rescan">↻ Rescan</div>
+    </div>`;
+  }).join('');
+}
+
+async function rescanHistory(idx){
+  const h=searchHistory[idx];
+  if(!h) return;
+
+  // Mark item as scanning
+  const el=document.getElementById(`hi-${idx}`);
+  if(el){
+    el.classList.add('scanning');
+    el.querySelector('.hi-rescan').style.display='none';
+    el.insertAdjacentHTML('beforeend','<div class="hi-scanning-lbl">Scanning…</div>');
+  }
+
+  // Run the search — addToHistory (called inside renderAll) now correctly
+  // reads the existing bestTotal as prevBestTotal before overwriting
+  document.getElementById('si').value=h.query;
+  query=h.query;
+  afilt='all';freeOnly=false;
+
+  // Reset filters UI
+  document.querySelectorAll('.fc').forEach(c=>c.classList.remove('on'));
+  document.querySelector('.fc').classList.add('on');
+  document.getElementById('fsbtn').classList.remove('on');
+
+  hide('es');hideEl('eb');hideEl('rh');hideEl('bb');hide('cs');hide('ts');
+  document.getElementById('gv').innerHTML='';document.getElementById('lv').innerHTML='';
+  document.getElementById('fb').classList.add('open');
+  document.getElementById('sb').disabled=true;
+  showLoad();
+
+  if(el){ el.classList.remove('scanning'); }
+
+  await runScan(h.query);
+  document.getElementById('sb').disabled=false;
+}
+
+function clearHistory(){
+  searchHistory=[];
+  saveHistory();
+  renderHistory();
+}
+
+function timeAgo(ts){
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<60) return 'just now';
+  if(s<3600) return `${Math.floor(s/60)}m ago`;
+  if(s<86400) return `${Math.floor(s/3600)}h ago`;
+  return `${Math.floor(s/86400)}d ago`;
+}
+
 /* ════ BOOT ════ */
-window.onload=()=>{if(gKey){hide('ob');show2('app');updStatus();}};
+window.onload=()=>{
+  loadHistory();
+  if(gKey){hide('ob');show2('app');updStatus();renderHistory();}
+  checkLauncherState();
+};
 
 /* ════ ONBOARDING ════ */
 function startApp(){
   const k=document.getElementById('obKey').value.trim();
   if(!k){toast('Paste your Groq API key first');return;}
   gKey=k;localStorage.setItem('pp_key',k);
-  hide('ob');show2('app');updStatus();toast('✓ Groq connected — ready!');
+  hide('ob');show2('app');updStatus();checkLauncherState();renderHistory();toast('✓ Groq connected — ready!');
 }
-function skipOb(){hide('ob');show2('app');updStatus();}
+function skipOb(){hide('ob');show2('app');updStatus();checkLauncherState();renderHistory();}
 function vis(id){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';}
 
 /* ════ SETTINGS ════ */
@@ -691,6 +887,8 @@ function renderAll(){
   applyFilt();
   renderBanner();renderChart();renderTable();renderGrid();renderList();
   showEl('rh');show('cs');show('ts');updRC();
+  // Save to history after every successful render
+  addToHistory(query, allRes);
 }
 function reRender(){applyFilt();renderBanner();renderChart();renderTable();renderGrid();renderList();updRC();}
 
@@ -722,7 +920,22 @@ function renderBanner(){
   document.getElementById('bbn').textContent=b.product_name;
   document.getElementById('bbd').textContent=`${b.retailer_name} · ${b.condition} · ${b.estimated_delivery}`;
   document.getElementById('bbp').textContent=$$(t);
-  document.getElementById('bbs').textContent=(avg-t)>0.5?`~${$$(avg-t)} cheaper than avg`:'Lowest total price';
+
+  // Check if we have a previous price for this query to show delta
+  const prev=searchHistory.find(h=>h.query.toLowerCase()===query.toLowerCase()&&h.prevBestTotal!==undefined);
+  let deltaHtml='';
+  if(prev){
+    const diff=t-prev.prevBestTotal;
+    if(Math.abs(diff)>0.005){
+      const dir=diff<0?'down':'up';
+      const arrow=diff<0?'▼':'▲';
+      deltaHtml=`<span class="delta-pill ${dir}">${arrow} ${$$(Math.abs(diff))} vs last scan</span>`;
+    } else {
+      deltaHtml=`<span class="delta-pill same">= Same as last scan</span>`;
+    }
+  }
+  document.getElementById('bbs').innerHTML=
+    ((avg-t)>0.5?`~${$$(avg-t)} cheaper than avg`:'Lowest total price')+deltaHtml;
 }
 
 function renderChart(){
@@ -761,7 +974,7 @@ function renderGrid(){
     const url=escAttr(r.search_url);
     return `<div class="pc ${best?'best':''}" style="animation-delay:${i*32}ms" onclick="openURL('${url}')">
       <div class="crb ${rk}">${i+1}</div>
-      <div class="cth">${r.emoji}<div class="cpill rp-${r.retailer_id}">${r.retailer_name}</div></div>
+      <div class="cth"><img src="/home/tsann/Pictures/OSIRIS_Icons/Pricepoint.png" class="app-icon-card" alt="PricePulse" onerror="this.style.display='none';this.nextSibling.style.display='block'"><span style="display:none;font-size:52px">${r.emoji}</span><div class="cpill rp-${r.retailer_id}">${r.retailer_name}</div></div>
       <div class="cbody">
         <div class="crn rc-${r.retailer_id}"><span class="rdot rd-${r.retailer_id}"></span>${r.retailer_name}${!r.in_stock?'<span style="color:var(--rd);font-size:9px;margin-left:auto">Out of stock</span>':''}</div>
         <div class="ct2">${r.product_name}</div>
@@ -800,7 +1013,7 @@ function renderList(){
     const url=escAttr(r.search_url);
     return `<div class="li ${best?'best':''}" style="animation-delay:${i*25}ms" onclick="openURL('${url}')">
       <div class="lirk ${rk}">${i+1}</div>
-      <div class="liem">${r.emoji}</div>
+      <img src="/home/tsann/Pictures/OSIRIS_Icons/Pricepoint.png" class="app-icon-list" alt="" onerror="this.outerHTML='<div class=\\'liem\\'>${r.emoji}</div>'">
       <div class="lii">
         <div class="lirn rc-${r.retailer_id}">${r.retailer_name}</div>
         <div class="litn">${r.product_name}</div>
@@ -837,7 +1050,157 @@ function togSave(btn,key){
   else{saved.add(key);btn.classList.add('sv');toast('★ Saved!');}
 }
 
-/* ════ HELPERS ════ */
+/* ════ DESKTOP LAUNCHER ════ */
+const DESKTOP_PATH = '/home/tsann/.local/share/applications/pricepulse.desktop';
+const APP_PATH     = '/home/tsann/Scripts/Pricepoint/pricepulse-repo/pricepulse.html';
+const ICON_PATH    = '/home/tsann/Pictures/OSIRIS_Icons/Pricepoint.png';
+
+// On load, check localStorage for launcher state (set by the install script)
+function checkLauncherState(){
+  const installed = localStorage.getItem('pp_launcher') === '1';
+  const btn  = document.getElementById('lnchbtn');
+  const ico  = document.getElementById('lnchico');
+  const txt  = document.getElementById('lnchtxt');
+  if(installed){
+    btn.classList.add('installed');
+    ico.textContent = '✓';
+    txt.textContent = 'Remove Desktop Launcher';
+    btn.title = 'Click to remove the desktop launcher';
+  } else {
+    btn.classList.remove('installed');
+    ico.textContent = '🖥';
+    txt.textContent = 'Create Desktop Launcher';
+    btn.title = 'Click to create a desktop launcher';
+  }
+}
+
+function toggleLauncher(){
+  const installed = localStorage.getItem('pp_launcher') === '1';
+  if(installed){
+    removeLauncher();
+  } else {
+    createLauncher();
+  }
+}
+
+function createLauncher(){
+  // Build the .desktop file content
+  const desktopContent =
+`[Desktop Entry]
+Version=1.0
+Type=Application
+Name=PricePulse
+Comment=AI-powered price comparison across 12 major retailers
+Exec=xdg-open ${APP_PATH}
+Icon=${ICON_PATH}
+Terminal=false
+Categories=Network;Finance;Utility;
+Keywords=price;compare;shopping;deals;amazon;walmart;
+StartupNotify=true
+`;
+
+  // Build a shell script that writes the .desktop file and makes it executable
+  const script =
+`#!/usr/bin/env bash
+mkdir -p /home/tsann/.local/share/applications
+cat > "${DESKTOP_PATH}" << 'DESKTOPEOF'
+${desktopContent}
+DESKTOPEOF
+chmod +x "${DESKTOP_PATH}"
+# Also place on the desktop if it exists
+DESK="$HOME/Desktop"
+if [ -d "$DESK" ]; then
+  cp "${DESKTOP_PATH}" "$DESK/pricepulse.desktop"
+  chmod +x "$DESK/pricepulse.desktop"
+fi
+# Refresh application menu
+update-desktop-database ~/.local/share/applications 2>/dev/null || true
+xdg-desktop-menu forceupdate 2>/dev/null || true
+echo "PricePulse launcher installed."
+`;
+
+  downloadAndRun(script, 'install_pricepulse_launcher.sh',
+    'Launcher script downloaded!\n\n' +
+    'Run it in terminal:\n' +
+    '  bash ~/Downloads/install_pricepulse_launcher.sh\n\n' +
+    'Then the launcher will appear in your app menu and desktop.',
+    () => {
+      localStorage.setItem('pp_launcher','1');
+      checkLauncherState();
+      toast('✓ Launcher script downloaded — run it in terminal!');
+    }
+  );
+}
+
+function removeLauncher(){
+  const script =
+`#!/usr/bin/env bash
+rm -f "${DESKTOP_PATH}"
+rm -f "$HOME/Desktop/pricepulse.desktop"
+update-desktop-database ~/.local/share/applications 2>/dev/null || true
+xdg-desktop-menu forceupdate 2>/dev/null || true
+echo "PricePulse launcher removed."
+`;
+
+  downloadAndRun(script, 'remove_pricepulse_launcher.sh',
+    'Removal script downloaded!\n\n' +
+    'Run it in terminal:\n' +
+    '  bash ~/Downloads/remove_pricepulse_launcher.sh',
+    () => {
+      localStorage.removeItem('pp_launcher');
+      checkLauncherState();
+      toast('Launcher removal script downloaded — run it in terminal');
+    }
+  );
+}
+
+function downloadAndRun(scriptContent, filename, message, onDownload){
+  const blob = new Blob([scriptContent], {type:'text/plain'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  onDownload();
+  // Show instructions modal
+  showLaunchInstructions(message);
+}
+
+function showLaunchInstructions(msg){
+  // Simple inline toast-style modal with terminal command
+  const existing = document.getElementById('launchModal');
+  if(existing) existing.remove();
+
+  const lines = msg.split('\n');
+  const modal = document.createElement('div');
+  modal.id = 'launchModal';
+  modal.style.cssText = `
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+    z-index:999;background:var(--bg2);border:1px solid var(--b2);
+    border-radius:var(--r2);padding:18px 22px;max-width:460px;width:90%;
+    box-shadow:0 8px 40px rgba(0,0,0,.6);animation:fu .3s ease;
+  `;
+  modal.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="font-family:var(--di);font-size:14px;font-weight:700">📥 Script Downloaded</div>
+      <div onclick="document.getElementById('launchModal').remove()" style="cursor:pointer;color:var(--tx3);font-size:18px;line-height:1">×</div>
+    </div>
+    <div style="font-size:12px;color:var(--tx2);line-height:1.8;margin-bottom:12px">
+      Run this command in your terminal to apply the change:
+    </div>
+    <div style="background:var(--bg);border:1px solid var(--b1);border-radius:var(--r);padding:10px 14px;font-family:var(--mo);font-size:12px;color:var(--gr);user-select:all;cursor:text">
+      bash ~/Downloads/${lines.find(l=>l.includes('.sh'))?.trim()||'install_pricepulse_launcher.sh'}
+    </div>
+    <div style="font-size:11px;color:var(--tx3);margin-top:10px;font-family:var(--mo)">Click the command above to select it, then Ctrl+C to copy</div>
+  `;
+  document.body.appendChild(modal);
+  setTimeout(()=>{ if(modal.parentNode) modal.remove(); }, 18000);
+}
+
+
 function showLoad(){
   show('ld');
   document.getElementById('ldh').textContent='Searching the web…';

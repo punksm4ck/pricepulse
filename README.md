@@ -1,166 +1,133 @@
-# 💸 PricePulse
+# ⬡ AI Data Center Tracker — USA
 
-> **AI-powered price comparison across 12 major retailers — sorted by total cost including shipping.**
+A fully-featured desktop GUI application for tracking active and planned AI data
+centers across the United States, with an integrated Claude AI assistant and live
+session water-consumption meter.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-7c6dfa.svg)](LICENSE)
-[![Powered by Groq](https://img.shields.io/badge/Powered%20by-Groq%20AI-34d399.svg)](https://groq.com)
-[![Model](https://img.shields.io/badge/Model-llama--3.3--70b--versatile-a78bfa.svg)](https://console.groq.com/docs/models)
-[![Single File App](https://img.shields.io/badge/App-Single%20HTML%20File-fbbf24.svg)]()
-[![No Backend](https://img.shields.io/badge/Backend-None%20Required-60a5fa.svg)]()
-
-PricePulse is a fully self-contained single-file HTML app that searches for real product prices across **12 major retailers** simultaneously, ranks them by **total cost (item + shipping)**, and links you directly to live search results pages on each store.
-
----
-
-## ✨ Features
-
-- 🌐 **12 retailers covered** — Amazon, Walmart, Target, eBay, AliExpress, Best Buy, FB Marketplace, Craigslist, Costco, Newegg, Home Depot, Etsy
-- 📦 **True total cost ranking** — item price + shipping sorted lowest first
-- 🔗 **Real deep-link search results** — every "Shop" button opens a pre-searched results page on that retailer, not just a homepage
-- 🤖 **Groq AI powered** — uses `llama-3.3-70b-versatile` via the Groq API (free tier, no credit card)
-- 🔒 **100% client-side** — no backend, no server, no data collection. Your API key lives only in your browser's `localStorage`
-- 📊 **Multiple views** — Grid cards, list view, sortable comparison table, price bar chart
-- 🎯 **Filters** — by retailer, free shipping only, sort by total/item price/discount
-- 🏆 **Best Deal banner** — highlights the winner and how much you save vs. average
-- ⭐ **Save items** — star any result to track it across searches
-- 🌑 **Dark mode** — sleek dark UI, no light mode to hurt your eyes
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+![PyQt6](https://img.shields.io/badge/PyQt6-6.6%2B-green)
+![Platform: Linux](https://img.shields.io/badge/platform-Linux-lightgrey)
+![License: MIT](https://img.shields.io/badge/license-MIT-brightgreen)
 
 ---
 
-## 🚀 Quick Start
+## Features
 
-### Option 1 — Just open it (no install needed)
+| Feature | Details |
+|---|---|
+| 🗺 Interactive dark map | 60+ US facilities, color-coded by status, size-scaled by MW |
+| 🎛 Filter panel | Filter by status, operator, state; full-text search |
+| 🤖 Claude AI sidebar | Streaming chat with `claude-sonnet-4-20250514`, dataset-aware |
+| 💧 Water meter | Live session water/CO₂ consumption tracking (16 oz / 100 words) |
+| 🖥 Desktop launcher | One-click KDE/GNOME `.desktop` file creator/remover |
+| 📦 System tray | Minimizes to tray on close; double-click or menu to restore |
+| 📋 Structured logging | Writes to `~/.local/share/ai-datacenter-tracker/app.log` |
+
+---
+
+## Tracked Operators (sample)
+
+Microsoft · Amazon/AWS · Google · Meta · OpenAI/Stargate · xAI · CoreWeave ·
+Oracle · Apple · Equinix · Switch · QTS · CyrusOne · Vantage · Crusoe · IBM · more
+
+**60 facilities · 20 operators · 28 states · 17,930 MW+ tracked · $162B+ investment**
+
+---
+
+## Requirements
+
+- Python 3.10+
+- Kubuntu / Ubuntu 22.04+ (or any distro with Qt6 packages)
+- An [Anthropic API key](https://console.anthropic.com) for the AI chat feature
+
+---
+
+## Installation
+
+### 1. System packages
 
 ```bash
-# Clone the repo
-git clone https://github.com/YOUR_USERNAME/pricepulse.git
-cd pricepulse
-
-# Open the app directly in your browser
-xdg-open pricepulse.html        # Linux
-open pricepulse.html            # macOS
-start pricepulse.html           # Windows
+sudo apt install python3-pyqt6 python3-pyqt6.qtwebengine
 ```
 
-### Option 2 — Download the single file
+### 2. Python packages
 
-Download [`pricepulse.html`](pricepulse.html) and double-click it. That's it.
+```bash
+pip3 install anthropic --break-system-packages
+```
 
----
+### 3. API key
 
-## 🔑 API Key Setup
+```bash
+echo "export ANTHROPIC_API_KEY='sk-ant-...'" >> ~/.bashrc
+source ~/.bashrc
+```
 
-PricePulse uses the **Groq API** — free tier, no credit card required.
-
-1. Go to [console.groq.com/keys](https://console.groq.com/keys)
-2. Sign up with your email (no credit card needed)
-3. Create a new API key
-4. Paste it into the PricePulse onboarding screen when you first open the app
-
-> Your key is stored only in your browser's `localStorage`. It is never sent to any server except Groq's API directly.
-
----
-
-## 📋 Retailer Coverage
-
-| # | Retailer | Link Type | Notes |
-|---|----------|-----------|-------|
-| 1 | **Amazon** | Search results | Prime eligibility noted |
-| 2 | **Walmart** | Search results | Pickup + delivery |
-| 3 | **Target** | Search results | In-store availability |
-| 4 | **eBay** | Search results | New + used listings |
-| 5 | **AliExpress** | Search results | Lowest price, longer shipping |
-| 6 | **Best Buy** | Search results | Geek Squad eligible |
-| 7 | **FB Marketplace** | Search results | Local + shipped listings |
-| 8 | **Craigslist** | Nationwide search | Via searchcraigslist.org — all cities |
-| 9 | **Costco** | Search results | Membership pricing |
-| 10 | **Newegg** | Search results | Great for electronics |
-| 11 | **Home Depot** | Search results | Tools, home improvement |
-| 12 | **Etsy** | Search results | Handmade, vintage, unique items |
+> The app works without an API key — the map, filters, and all data are fully
+> functional. The AI chat sidebar requires the key.
 
 ---
 
-## 🛠️ How It Works
+## Usage
+
+```bash
+git clone https://github.com/YOUR_USERNAME/ai-datacenter-tracker.git
+cd ai-datacenter-tracker
+python3 main.py
+```
+
+Or silently (suppresses Qt/Chromium diagnostic output):
+
+```bash
+python3 main.py 2>/dev/null
+```
+
+### App icon (optional)
+
+Place a PNG at `~/Pictures/Icons/AIDataCenterTracker.png` to use a custom icon
+in the window, taskbar, tray, and desktop launcher. The app runs fine without it.
+
+---
+
+## Project Structure
 
 ```
-User searches "Sony WH-1000XM5"
-         │
-         ▼
-Groq API call (llama-3.3-70b-versatile)
-  → AI researches prices across all 12 retailers
-  → Returns structured JSON with prices, shipping, conditions
-         │
-         ▼
-PricePulse normalizes + validates all data
-  → Coerces types (handles string prices, malformed tags, etc.)
-  → Calculates total cost (item + shipping)
-  → Sorts by lowest total
-         │
-         ▼
-Results rendered with deep-link shop URLs
-  → Every "Shop" button = real search results page
-  → Bar chart, comparison table, grid/list views
+ai-datacenter-tracker/
+├── main.py                   Entry point, tray setup, logging
+├── requirements.txt          Python dependencies
+├── setup.sh                  One-command dependency installer
+├── .gitignore
+├── LICENSE
+└── app/
+    ├── __init__.py
+    ├── main_window.py        Main window, toolbar, layout, filters
+    ├── chat_sidebar.py       Claude AI streaming chat panel
+    ├── data_store.py         60+ datacenter dataset + stats
+    ├── map_widget.html       Leaflet map (dark theme, custom markers)
+    └── water_meter.py        Session water/CO₂ consumption tracker
 ```
 
 ---
 
-## 📁 Project Structure
+## Data Sources
 
-```
-pricepulse/
-├── pricepulse.html       ← The entire app (single file, zero dependencies)
-├── README.md             ← This file
-├── CHANGELOG.md          ← Version history
-├── CONTRIBUTING.md       ← How to contribute
-├── LICENSE               ← MIT License
-├── .gitignore            ← Git ignore rules
-└── docs/
-    └── screenshot.png    ← App screenshot (add your own)
-```
+Compiled from public sources including company press releases, investor filings,
+Data Center Dynamics, The Register, Bloomberg, CBRE/JLL market reports, and state
+economic development announcements.
+
+To add a new facility, append a `DataCenter(...)` entry to `app/data_store.py`.
 
 ---
 
-## 🤝 Why Groq Instead of Perplexity?
+## Water Consumption Metric
 
-We evaluated several AI providers:
-
-| Provider | Free Tier | Credit Card Required | Real-time Web |
-|----------|-----------|---------------------|---------------|
-| **Groq** ✅ | 14,400 req/day | ❌ No | Via model knowledge |
-| Perplexity | ❌ None | ✅ Yes | ✅ Yes |
-| OpenAI | Limited | ✅ Yes | Paid add-on |
-
-Groq wins on accessibility — sign up with just an email and start searching immediately.
+Based on published estimates: **100 AI-generated words ≈ 16 fl oz of water** for
+data center cooling. The meter tracks your Claude chat session in real time,
+displaying bottle count (16 oz), fluid ounces, CO₂ equivalent, and Olympic pool
+fraction.
 
 ---
 
-## 🧩 Tech Stack
+## License
 
-| Layer | Technology |
-|-------|-----------|
-| UI | Vanilla HTML/CSS/JS — zero frameworks |
-| Fonts | Google Fonts (Syne, DM Mono, DM Sans) |
-| AI | Groq API — `llama-3.3-70b-versatile` |
-| Storage | Browser `localStorage` (API key only) |
-| Backend | None |
-| Dependencies | None (no npm, no build step) |
-
----
-
-## ⚠️ Disclaimer
-
-PricePulse uses AI to research and synthesize price information. Results are based on the AI model's knowledge and may not reflect real-time prices, flash sales, or regional variations. **Always verify the final price on the retailer's website before purchasing.**
-
----
-
-## 📄 License
-
-MIT — see [LICENSE](LICENSE)
-
----
-
-## 🙏 Acknowledgements
-
-- [Groq](https://groq.com) — blazing fast LLM inference
-- [searchcraigslist.org](https://searchcraigslist.org) — nationwide Craigslist search
-- [Google Fonts](https://fonts.google.com) — Syne, DM Mono, DM Sans
+MIT License — see [LICENSE](LICENSE) for details.
