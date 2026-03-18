@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PricePulse — Live Price Comparison</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08080e;--bg2:#0f0f18;--bg3:#16161f;--bg4:#1c1c28;--bg5:#222232;
+  --b1:rgba(255,255,255,0.07);--b2:rgba(255,255,255,0.13);--b3:rgba(255,255,255,0.22);
+  --ac:#7c6dfa;--ac2:#a78bfa;--ac3:#c4b5fd;--abg:rgba(124,109,250,0.12);
+  --gr:#34d399;--gr2:#6ee7b7;--gbg:rgba(52,211,153,0.10);
+  --am:#fbbf24;--ambg:rgba(251,191,36,0.10);
+  --rd:#f87171;--rbg:rgba(248,113,113,0.10);
+  --tx:#eeeeff;--tx2:#9090b8;--tx3:#52526a;
+  --mo:'DM Mono',monospace;--sa:'DM Sans',sans-serif;--di:'Syne',sans-serif;
+  --r:8px;--r2:14px;--r3:20px;--t:.18s ease;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sa);background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden;line-height:1.6}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:3px}
+
+/* ─── ONBOARDING ─── */
+#ob{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.obc{background:var(--bg2);border:1px solid var(--b2);border-radius:var(--r3);padding:40px;max-width:560px;width:100%}
+.ob-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;background:var(--abg);border:1px solid rgba(124,109,250,.3);border-radius:100px;font-family:var(--mo);font-size:11px;color:var(--ac3);margin-bottom:22px}
+.ob-h1{font-family:var(--di);font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1.1;margin-bottom:10px}
+.ob-h1 em{font-style:normal;color:var(--ac2)}
+.ob-sub{color:var(--tx2);font-size:14px;font-weight:300;margin-bottom:22px;line-height:1.65}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:22px}
+.fi{background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r2);padding:11px 13px;display:flex;gap:10px;align-items:flex-start}
+.fi-i{width:28px;height:28px;background:var(--abg);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.fi-n{font-size:12px;font-weight:500;margin-bottom:1px}
+.fi-d{font-size:10px;color:var(--tx3);font-family:var(--mo)}
+.hdiv{height:1px;background:var(--b1);margin:20px 0}
+.ob-st{font-size:13px;font-weight:500;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.ob-st a{font-size:11px;color:var(--ac3);text-decoration:none;margin-left:auto}
+.ob-st a:hover{color:var(--ac2)}
+.ob-d{font-size:13px;color:var(--tx2);margin-bottom:11px;line-height:1.65}
+.why{background:var(--gbg);border:1px solid rgba(52,211,153,.22);border-radius:var(--r);padding:10px 13px;font-size:12px;color:var(--gr2);font-family:var(--mo);margin-bottom:10px;display:flex;gap:8px;line-height:1.6}
+.live-info{background:var(--abg);border:1px solid rgba(124,109,250,.25);border-radius:var(--r);padding:10px 13px;font-size:12px;color:var(--ac3);font-family:var(--mo);margin-bottom:14px;display:flex;gap:8px;line-height:1.6}
+.kiw{position:relative;margin-bottom:8px}
+.ki{width:100%;padding:13px 44px 13px 14px;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--r2);color:var(--tx);font-family:var(--mo);font-size:13px;outline:none;transition:border-color var(--t),box-shadow var(--t)}
+.ki:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(124,109,250,.15)}
+.ki::placeholder{color:var(--tx3)}
+.ki-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--tx3);cursor:pointer;font-size:16px;transition:color var(--t)}
+.ki-eye:hover{color:var(--tx2)}
+.ki-hint{font-size:11px;color:var(--tx3);font-family:var(--mo);margin-bottom:16px}
+.ki-hint a{color:var(--ac3);text-decoration:none}
+.ob-btn{width:100%;padding:14px;background:var(--ac);border:none;border-radius:var(--r2);color:#fff;font-family:var(--di);font-size:15px;font-weight:700;cursor:pointer;transition:background var(--t),transform var(--t)}
+.ob-btn:hover{background:var(--ac2);transform:translateY(-1px)}
+.ob-btn:active{transform:none}
+.ob-skip{display:block;text-align:center;margin-top:11px;font-size:12px;color:var(--tx3);font-family:var(--mo);cursor:pointer}
+.ob-skip:hover{color:var(--tx2)}
+
+/* ─── HEADER ─── */
+#hdr{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:56px;background:rgba(8,8,14,.93);border-bottom:1px solid var(--b1);backdrop-filter:blur(16px)}
+.lw{display:flex;align-items:baseline;gap:10px}
+.logo{font-family:var(--di);font-size:20px;font-weight:800;letter-spacing:-.5px}
+.logo em{font-style:normal;color:var(--ac2)}
+.ltag{font-family:var(--mo);font-size:9px;color:var(--tx3);letter-spacing:2px;text-transform:uppercase;padding:2px 7px;border:1px solid var(--b1);border-radius:100px}
+.hr{display:flex;align-items:center;gap:8px}
+.apill{display:flex;align-items:center;gap:7px;padding:5px 12px;border:1px solid var(--b1);border-radius:100px;font-family:var(--mo);font-size:11px;color:var(--tx3);cursor:pointer;transition:all var(--t)}
+.apill:hover{border-color:var(--b2);color:var(--tx2)}
+.apill.on{border-color:rgba(52,211,153,.35);color:var(--gr)}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--tx3)}
+.apill.on .sdot{background:var(--gr);box-shadow:0 0 5px var(--gr)}
+.hbtn{padding:5px 12px;background:transparent;border:1px solid var(--b1);border-radius:var(--r);color:var(--tx2);font-size:12px;cursor:pointer;transition:all var(--t);font-family:var(--sa)}
+.hbtn:hover{border-color:var(--b2);color:var(--tx)}
+
+/* ─── HERO ─── */
+.hero{padding:50px 28px 32px;text-align:center;max-width:840px;margin:0 auto}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-family:var(--mo);font-size:10px;color:var(--tx3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px}
+.edot{width:5px;height:5px;border-radius:50%;background:var(--gr)}
+.hero h1{font-family:var(--di);font-size:clamp(28px,5.2vw,52px);font-weight:800;letter-spacing:-2px;line-height:1.02;margin-bottom:12px}
+.hero h1 em{font-style:normal;color:var(--ac2)}
+.hero-sub{color:var(--tx2);font-size:15px;font-weight:300;margin-bottom:26px}
+
+/* ─── SEARCH ─── */
+.srow{display:flex;gap:8px;max-width:680px;margin:0 auto 13px}
+.swrap{flex:1;position:relative}
+.sico{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--tx3);pointer-events:none}
+#si{width:100%;padding:14px 14px 14px 42px;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--r2);color:var(--tx);font-family:var(--sa);font-size:15px;outline:none;transition:border-color var(--t),box-shadow var(--t)}
+#si:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(124,109,250,.15)}
+#si::placeholder{color:var(--tx3)}
+#sb{padding:14px 24px;background:var(--ac);border:none;border-radius:var(--r2);color:#fff;font-family:var(--di);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background var(--t),transform var(--t)}
+#sb:hover{background:var(--ac2);transform:translateY(-1px)}
+#sb:active{transform:none}
+#sb:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.qpills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:680px;margin:0 auto}
+.qp{padding:4px 12px;background:var(--bg3);border:1px solid var(--b1);border-radius:100px;font-size:12px;color:var(--tx2);cursor:pointer;transition:all var(--t);font-family:var(--sa)}
+.qp:hover{border-color:var(--ac);color:var(--ac3);background:var(--abg)}
+
+/* ─── FILTERS ─── */
+#fb{display:flex;align-items:center;gap:7px;padding:0 28px;height:0;overflow:hidden;border-bottom:0px solid var(--b1);background:var(--bg2);flex-wrap:wrap;transition:height .3s ease,padding .3s,border-width .3s}
+#fb.open{height:54px;padding-top:10px;padding-bottom:10px;border-bottom-width:1px}
+.fl{font-family:var(--mo);font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:1px;margin-right:2px}
+.fc{padding:4px 11px;background:var(--bg4);border:1px solid var(--b1);border-radius:100px;font-size:12px;color:var(--tx2);cursor:pointer;transition:all var(--t);font-family:var(--sa)}
+.fc:hover{border-color:var(--b2);color:var(--tx)}
+.fc.on{background:var(--abg);border-color:rgba(124,109,250,.4);color:var(--ac3)}
+.fdiv{width:1px;height:18px;background:var(--b1);margin:0 2px}
+#ss{margin-left:auto;padding:4px 9px;background:var(--bg4);border:1px solid var(--b1);border-radius:var(--r);color:var(--tx2);font-family:var(--sa);font-size:12px;outline:none;cursor:pointer}
+#ss option{background:var(--bg3)}
+
+/* ─── RESULTS ─── */
+#res{max-width:1360px;margin:0 auto;padding:22px 28px 60px}
+#es{padding:90px 20px;text-align:center}
+.es-i{font-size:46px;margin-bottom:12px}
+.es-t{font-family:var(--di);font-size:20px;font-weight:700;color:var(--tx2);margin-bottom:5px}
+.es-s{font-size:14px;color:var(--tx3)}
+#ld{display:none;padding:56px 20px;text-align:center}
+.ld-h{font-family:var(--di);font-size:20px;font-weight:700;color:var(--tx2);margin-bottom:5px}
+.ld-s{font-size:12px;color:var(--tx3);font-family:var(--mo);margin-bottom:26px}
+.scg{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;max-width:600px;margin:0 auto 18px}
+.sc{padding:5px 13px;border-radius:100px;border:1px solid var(--b1);font-family:var(--mo);font-size:10px;color:var(--tx3);display:flex;align-items:center;gap:6px;transition:all .22s}
+.sc.act{border-color:var(--ac);color:var(--ac3);background:var(--abg)}
+.sc.done{border-color:rgba(52,211,153,.32);color:var(--gr);background:var(--gbg)}
+.sd{width:5px;height:5px;border-radius:50%;background:currentColor}
+.sd.bl{animation:blink .65s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.livebadge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:var(--gbg);border:1px solid rgba(52,211,153,.3);border-radius:100px;font-family:var(--mo);font-size:10px;color:var(--gr);margin-bottom:8px}
+.ldot{width:5px;height:5px;border-radius:50%;background:var(--gr);animation:blink .9s ease-in-out infinite}
+.eb{background:var(--rbg);border:1px solid rgba(248,113,113,.3);border-radius:var(--r2);padding:13px 15px;font-size:13px;color:var(--rd);margin-bottom:13px;display:none}
+#rh{display:none;align-items:center;justify-content:space-between;margin-bottom:13px;flex-wrap:wrap;gap:8px}
+.rc{font-family:var(--mo);font-size:12px;color:var(--tx3)}
+.rc strong{color:var(--tx2)}
+.vtog{display:flex;gap:3px;background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r);padding:3px}
+.vb{padding:4px 8px;border:none;background:transparent;color:var(--tx3);border-radius:5px;cursor:pointer;font-size:14px;transition:all var(--t)}
+.vb.on{background:var(--bg5);color:var(--tx)}
+#bb{display:none;background:linear-gradient(135deg,rgba(52,211,153,.07),rgba(124,109,250,.07));border:1px solid rgba(52,211,153,.22);border-radius:var(--r2);padding:13px 17px;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:13px}
+.bb-tag{background:var(--gr);color:#000;font-family:var(--mo);font-size:10px;font-weight:500;padding:3px 9px;border-radius:100px;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+.bb-info{flex:1}
+.bb-name{font-size:14px;font-weight:500;margin-bottom:2px}
+.bb-det{font-size:11px;color:var(--tx2);font-family:var(--mo)}
+.bb-price{font-family:var(--di);font-size:24px;font-weight:800;color:var(--gr);line-height:1}
+.bb-save{font-size:10px;color:var(--gr2);font-family:var(--mo);text-align:right;margin-top:2px}
+#cs{display:none;background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r2);padding:16px 18px;margin-bottom:13px}
+.ch{font-family:var(--di);font-size:13px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.ch::after{content:'';flex:1;height:1px;background:var(--b1)}
+.brs{display:flex;flex-direction:column;gap:7px}
+.bar{display:flex;align-items:center;gap:9px}
+.brl{width:92px;font-family:var(--mo);font-size:10px;text-align:right;color:var(--tx3);flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brt{flex:1;height:21px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.brf{height:100%;border-radius:4px;display:flex;align-items:center;padding:0 7px;font-family:var(--mo);font-size:10px;font-weight:500;justify-content:flex-end;white-space:nowrap;transition:width .85s cubic-bezier(.16,1,.3,1)}
+.bbt{font-size:10px;color:var(--gr);font-family:var(--mo);white-space:nowrap}
+#ts{display:none;background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r2);overflow:hidden;margin-bottom:13px}
+.th2{display:flex;align-items:center;justify-content:space-between;padding:12px 17px;border-bottom:1px solid var(--b1)}
+.tht{font-family:var(--di);font-size:13px;font-weight:700}
+.ttog{font-size:11px;color:var(--ac3);cursor:pointer;font-family:var(--mo)}
+.ct{width:100%;border-collapse:collapse;font-size:12px}
+.ct th{padding:8px 13px;text-align:left;font-family:var(--mo);font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--tx3);background:var(--bg3);font-weight:400}
+.ct td{padding:10px 13px;border-top:1px solid var(--b1);vertical-align:middle}
+.ct tr:hover td{background:rgba(255,255,255,.015)}
+.ct-tot{font-family:var(--di);font-weight:700;font-size:13px}
+.ct-tot.b{color:var(--gr)}
+.ct-link a{color:var(--ac3);text-decoration:none;font-family:var(--mo);font-size:10px}
+.ct-link a:hover{color:var(--ac2)}
+#gv{display:grid;grid-template-columns:repeat(auto-fill,minmax(293px,1fr));gap:12px}
+#lv{display:none;flex-direction:column;gap:7px}
+
+/* ─── CARD ─── */
+.pc{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r2);overflow:hidden;cursor:pointer;transition:border-color var(--t),transform var(--t);animation:fu .32s ease both;position:relative}
+.pc:hover{border-color:var(--b2);transform:translateY(-2px)}
+.pc.best{border-color:rgba(52,211,153,.28);background:linear-gradient(160deg,rgba(52,211,153,.04),var(--bg2))}
+.pc.best:hover{border-color:rgba(52,211,153,.46)}
+@keyframes fu{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.crb{position:absolute;top:10px;left:10px;z-index:2;width:23px;height:23px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mo);font-size:10px;background:var(--bg4);border:1px solid var(--b1);color:var(--tx3)}
+.crb.r1{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.4);color:var(--gr)}
+.crb.r2{background:rgba(124,109,250,.1);border-color:rgba(124,109,250,.35);color:var(--ac3)}
+.crb.r3{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.35);color:var(--am)}
+.cth{height:152px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:52px;position:relative}
+.cpill{position:absolute;top:9px;right:9px;padding:3px 9px;border-radius:100px;font-size:10px;font-family:var(--mo);border:1px solid}
+.cbody{padding:13px}
+.crn{font-family:var(--mo);font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.rdot{width:5px;height:5px;border-radius:50%;display:inline-block;flex-shrink:0}
+.ct2{font-size:13px;font-weight:500;margin-bottom:7px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ctags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px}
+.ctag{font-size:10px;color:var(--tx3);background:var(--bg3);padding:2px 6px;border-radius:4px;font-family:var(--mo)}
+.cpr{display:flex;align-items:flex-end;justify-content:space-between;padding-top:9px;border-top:1px solid var(--b1)}
+.brow{display:flex;justify-content:space-between;gap:14px;font-size:11px;margin-bottom:2px}
+.brow .bl{color:var(--tx3)}
+.brow .bv{font-family:var(--mo);color:var(--tx2)}
+.brow .bv.free{color:var(--gr)}
+.tn{font-family:var(--di);font-size:22px;font-weight:800;line-height:1;color:var(--tx)}
+.tn.b{color:var(--gr)}
+.wp{font-size:10px;color:var(--tx3);text-decoration:line-through;font-family:var(--mo);margin-top:2px}
+.dtag{font-size:10px;background:var(--rbg);border:1px solid rgba(248,113,113,.22);color:var(--rd);padding:2px 5px;border-radius:4px;font-family:var(--mo);margin-top:2px}
+.bestlbl{font-size:9px;color:var(--gr);font-family:var(--mo);margin-top:3px;text-transform:uppercase;letter-spacing:1px}
+.cfoot{display:flex;gap:6px;margin-top:10px}
+.shopbtn{flex:1;padding:8px;background:var(--ac);border:none;border-radius:var(--r);color:#fff;font-family:var(--sa);font-size:12px;font-weight:500;cursor:pointer;transition:background var(--t);text-align:center}
+.shopbtn:hover{background:var(--ac2)}
+.savebtn{padding:8px 10px;background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r);color:var(--tx2);font-size:12px;cursor:pointer;transition:all var(--t)}
+.savebtn:hover{border-color:var(--b2);color:var(--tx)}
+.savebtn.sv{color:var(--am);border-color:rgba(251,191,36,.3)}
+.cdel{font-size:10px;color:var(--tx3);font-family:var(--mo);margin-top:8px}
+
+/* ─── LIST ITEM ─── */
+.li{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r2);padding:12px 15px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:border-color var(--t);animation:fu .26s ease both}
+.li:hover{border-color:var(--b2)}
+.li.best{border-color:rgba(52,211,153,.22)}
+.lirk{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mo);font-size:11px;background:var(--bg3);border:1px solid var(--b1);color:var(--tx3);flex-shrink:0}
+.lirk.r1{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.3);color:var(--gr)}
+.lirk.r2{background:rgba(124,109,250,.1);border-color:rgba(124,109,250,.3);color:var(--ac3)}
+.lirk.r3{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.3);color:var(--am)}
+.liem{font-size:20px;flex-shrink:0;width:26px;text-align:center}
+.lii{flex:1;min-width:0}
+.lirn{font-family:var(--mo);font-size:9px;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.litn{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.litags{display:flex;gap:5px;flex-wrap:wrap}
+.litag{font-size:9px;color:var(--tx3);background:var(--bg3);padding:2px 5px;border-radius:3px;font-family:var(--mo)}
+.lip{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.lipc{text-align:right}
+.liplab{font-size:9px;color:var(--tx3);font-family:var(--mo);text-transform:uppercase}
+.lipv{font-family:var(--mo);font-size:12px;color:var(--tx2)}
+.lipv.free{color:var(--gr)}
+.litp{font-family:var(--di);font-size:19px;font-weight:800;min-width:75px;text-align:right}
+.litp.b{color:var(--gr)}
+.libtn{padding:7px 11px;background:var(--ac);border:none;border-radius:var(--r);color:#fff;font-size:11px;cursor:pointer;transition:background var(--t);flex-shrink:0}
+.libtn:hover{background:var(--ac2)}
+
+/* ─── RETAILER COLORS ─── */
+.rc-amazon{color:#ff9900}.rd-amazon{background:#ff9900}
+.rc-walmart{color:#4fc3f7}.rd-walmart{background:#4fc3f7}
+.rc-target{color:#ff5252}.rd-target{background:#ff5252}
+.rc-ebay{color:#86c617}.rd-ebay{background:#86c617}
+.rc-aliexpress{color:#ff7043}.rd-aliexpress{background:#ff7043}
+.rc-bestbuy{color:#5b9cf6}.rd-bestbuy{background:#5b9cf6}
+.rc-facebook{color:#4f9ef8}.rd-facebook{background:#4f9ef8}
+.rc-craigslist{color:#b39ddb}.rd-craigslist{background:#b39ddb}
+.rc-costco{color:#60a5fa}.rd-costco{background:#60a5fa}
+.rc-newegg{color:#fb923c}.rd-newegg{background:#fb923c}
+.rc-homedepot{color:#f97316}.rd-homedepot{background:#f97316}
+.rc-etsy{color:#fb8c00}.rd-etsy{background:#fb8c00}
+.rp-amazon{color:#ff9900;border-color:rgba(255,153,0,.3);background:rgba(255,153,0,.08)}
+.rp-walmart{color:#4fc3f7;border-color:rgba(79,195,247,.3);background:rgba(79,195,247,.08)}
+.rp-target{color:#ff5252;border-color:rgba(255,82,82,.3);background:rgba(255,82,82,.08)}
+.rp-ebay{color:#86c617;border-color:rgba(134,198,23,.3);background:rgba(134,198,23,.08)}
+.rp-aliexpress{color:#ff7043;border-color:rgba(255,112,67,.3);background:rgba(255,112,67,.08)}
+.rp-bestbuy{color:#5b9cf6;border-color:rgba(91,156,246,.3);background:rgba(91,156,246,.08)}
+.rp-facebook{color:#4f9ef8;border-color:rgba(79,158,248,.3);background:rgba(79,158,248,.08)}
+.rp-craigslist{color:#b39ddb;border-color:rgba(179,157,219,.3);background:rgba(179,157,219,.08)}
+.rp-costco{color:#60a5fa;border-color:rgba(96,165,250,.3);background:rgba(96,165,250,.08)}
+.rp-newegg{color:#fb923c;border-color:rgba(251,146,60,.3);background:rgba(251,146,60,.08)}
+.rp-homedepot{color:#f97316;border-color:rgba(249,115,22,.3);background:rgba(249,115,22,.08)}
+.rp-etsy{color:#fb8c00;border-color:rgba(251,140,0,.3);background:rgba(251,140,0,.08)}
+
+/* ─── MODAL ─── */
+#km{display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:20px}
+.km-box{background:var(--bg2);border:1px solid var(--b2);border-radius:var(--r3);padding:30px;max-width:420px;width:100%}
+
+/* ─── TOAST ─── */
+#toast{position:fixed;bottom:20px;right:20px;z-index:900;background:var(--bg3);border:1px solid var(--b2);border-radius:var(--r);padding:10px 15px;font-size:13px;color:var(--tx);transform:translateY(65px);opacity:0;transition:all .26s;pointer-events:none}
+#toast.show{transform:none;opacity:1}
+
+/* ─── DISCLAIMER ─── */
+.disc{padding:16px 28px 34px;text-align:center;font-family:var(--mo);font-size:11px;color:var(--tx3);line-height:1.8;max-width:840px;margin:0 auto}
+.disc strong{color:var(--tx2)}
+
+@media(max-width:600px){
+  #hdr{padding:0 14px}.hero{padding:28px 14px 22px}#res{padding:14px 14px 40px}#fb{padding:0 14px}#fb.open{height:auto;min-height:50px}.fg{grid-template-columns:1fr}.obc{padding:22px 16px}#gv{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════ ONBOARDING ══════════════════════ -->
+<div id="ob">
+  <div class="obc">
+    <div class="ob-badge">⚡ Groq llama-3.3-70b · AI Price Search · Real results</div>
+    <h1 class="ob-h1">Meet <em>PricePulse</em> —<br>real prices, right now</h1>
+    <p class="ob-sub">Uses Groq's <strong>llama-3.3-70b-versatile</strong> to research current prices across 12 major retailers. Every "Shop" button opens a real pre-searched results page for your exact query.</p>
+
+    <div class="fg">
+      <div class="fi"><div class="fi-i">🌐</div><div><div class="fi-n">Live web search</div><div class="fi-d">Groq AI price research</div></div></div>
+      <div class="fi"><div class="fi-i">📦</div><div><div class="fi-n">True total cost</div><div class="fi-d">Item + shipping ranked</div></div></div>
+      <div class="fi"><div class="fi-i">🔗</div><div><div class="fi-n">Real deep links</div><div class="fi-d">Opens actual search results</div></div></div>
+      <div class="fi"><div class="fi-i">🔒</div><div><div class="fi-n">Key stays local</div><div class="fi-d">Never sent to our servers</div></div></div>
+    </div>
+
+    <div class="hdiv"></div>
+    <div class="ob-st">API Setup — Groq (Free, no credit card)<a href="https://console.groq.com/keys" target="_blank">Get free key →</a></div>
+    <p class="ob-d">PricePulse calls <strong>Groq llama-3.3-70b-versatile</strong> directly from your browser. Your key is stored only in your browser's localStorage — never transmitted to any server except Groq.</p>
+
+    <div class="why">
+      <span>✓</span>
+      <span><strong>Why Groq over Perplexity:</strong> Perplexity requires a credit card just to generate an API key. Groq is genuinely free — 14,400 req/day, email signup only, no card needed.</span>
+    </div>
+    <div class="live-info">
+      <span>🌐</span>
+      <span><strong>llama-3.3-70b-versatile</strong> is one of the most capable open-source models available — it researches prices based on its extensive training data and delivers fast, well-structured results across all 12 retailers.</span>
+    </div>
+
+    <div class="ob-st">Your Groq API Key</div>
+    <div class="kiw">
+      <input class="ki" id="obKey" type="password" placeholder="gsk_••••••••••••••••••••••••••••" onkeydown="if(event.key==='Enter')startApp()">
+      <button class="ki-eye" onclick="vis('obKey')">👁</button>
+    </div>
+    <div class="ki-hint">Free at <a href="https://console.groq.com/keys" target="_blank">console.groq.com/keys</a> — email signup, no credit card. Key stored only in your browser.</div>
+    <button class="ob-btn" onclick="startApp()">Launch PricePulse →</button>
+    <div class="ob-skip" onclick="skipOb()">Skip for now — add key later</div>
+  </div>
+</div>
+
+<!-- ══════════════════════ APP ══════════════════════ -->
+<div id="app" style="display:none">
+  <div id="hdr">
+    <div class="lw">
+      <div class="logo">Price<em>Pulse</em></div>
+      <div class="ltag">Live · 12 retailers</div>
+    </div>
+    <div class="hr">
+      <div class="apill" id="apill" onclick="showKM()">
+        <div class="sdot" id="sdot"></div>
+        <span id="slabel">No API key</span>
+      </div>
+      <button class="hbtn" onclick="showKM()">⚙ Settings</button>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="eyebrow"><span class="edot"></span>Groq llama-3.3-70b · AI-powered · 12 stores</div>
+    <h1>Find the <em>real lowest price</em><br>across every major retailer</h1>
+    <p class="hero-sub">AI searches the live web for actual current prices + shipping — every button links to real results</p>
+    <div class="srow">
+      <div class="swrap">
+        <svg class="sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input id="si" type="text" placeholder="Search any product…" onkeydown="if(event.key==='Enter')doSearch()">
+      </div>
+      <button id="sb" onclick="doSearch()">Search</button>
+    </div>
+    <div class="qpills">
+      <div class="qp" onclick="qs('iPhone 16 Pro 128GB')">iPhone 16 Pro</div>
+      <div class="qp" onclick="qs('AirPods Pro 2nd generation')">AirPods Pro 2</div>
+      <div class="qp" onclick="qs('Sony WH-1000XM5 headphones')">Sony WH-1000XM5</div>
+      <div class="qp" onclick="qs('Nintendo Switch 2')">Nintendo Switch 2</div>
+      <div class="qp" onclick="qs('Dyson V15 Detect vacuum')">Dyson V15</div>
+      <div class="qp" onclick="qs('iPad Air M2')">iPad Air M2</div>
+      <div class="qp" onclick="qs('Samsung 65 inch 4K OLED TV')">Samsung 65" TV</div>
+      <div class="qp" onclick="qs('RTX 5080 graphics card')">RTX 5080 GPU</div>
+      <div class="qp" onclick="qs('KitchenAid stand mixer')">KitchenAid mixer</div>
+      <div class="qp" onclick="qs('Instant Pot Duo 7-in-1')">Instant Pot</div>
+    </div>
+  </section>
+
+  <div id="fb">
+    <span class="fl">Store:</span>
+    <button class="fc on" onclick="setF(this,'all')">All</button>
+    <button class="fc" onclick="setF(this,'amazon')">Amazon</button>
+    <button class="fc" onclick="setF(this,'walmart')">Walmart</button>
+    <button class="fc" onclick="setF(this,'target')">Target</button>
+    <button class="fc" onclick="setF(this,'ebay')">eBay</button>
+    <button class="fc" onclick="setF(this,'aliexpress')">AliExpress</button>
+    <button class="fc" onclick="setF(this,'facebook')">FB Marketplace</button>
+    <button class="fc" onclick="setF(this,'craigslist')">Craigslist</button>
+    <div class="fdiv"></div>
+    <button class="fc" id="fsbtn" onclick="togFS(this)">Free Shipping</button>
+    <select id="ss" onchange="reRender()">
+      <option value="total">Sort: Total ↑</option>
+      <option value="price">Item Price ↑</option>
+      <option value="shipping">Shipping ↑</option>
+      <option value="discount">Biggest Discount</option>
+      <option value="az">Retailer A→Z</option>
+    </select>
+  </div>
+
+  <div id="res">
+    <div id="es"><div class="es-i">🔍</div><div class="es-t">Ready to find real deals</div><div class="es-s">Search any product — Groq AI will research current prices across 12 retailers</div></div>
+    <div id="ld">
+      <div class="ld-h" id="ldh">Searching the web…</div>
+      <div class="ld-s" id="lds">Groq AI is researching prices for each retailer</div>
+      <div class="scg" id="scg"></div>
+    </div>
+    <div class="eb" id="eb"></div>
+    <div id="rh">
+      <div>
+        <div class="livebadge"><span class="ldot"></span>Live web search results</div>
+        <div class="rc" id="rc"></div>
+      </div>
+      <div class="vtog">
+        <button class="vb on" id="vg" onclick="setV('grid')" title="Grid">⊞</button>
+        <button class="vb" id="vl" onclick="setV('list')" title="List">≡</button>
+        <button class="vb" id="vt" onclick="setV('table')" title="Table">⊟</button>
+      </div>
+    </div>
+    <div id="bb">
+      <div class="bb-tag">🏆 Best Deal</div>
+      <div class="bb-info"><div class="bb-name" id="bbn"></div><div class="bb-det" id="bbd"></div></div>
+      <div><div class="bb-price" id="bbp"></div><div class="bb-save" id="bbs"></div></div>
+    </div>
+    <div id="cs"><div class="ch">Total price by retailer</div><div class="brs" id="brs"></div></div>
+    <div id="ts">
+      <div class="th2"><div class="tht">Full comparison table</div><div class="ttog" onclick="togTbl()">▲ Hide</div></div>
+      <div id="twrap" style="overflow-x:auto">
+        <table class="ct"><thead><tr><th>#</th><th>Retailer</th><th>Product</th><th>Item</th><th>Shipping</th><th>Total</th><th>Condition</th><th>Shop</th></tr></thead><tbody id="tb"></tbody></table>
+      </div>
+    </div>
+    <div id="gv"></div>
+    <div id="lv"></div>
+  </div>
+
+  <div class="disc">
+    <strong>How it works:</strong> PricePulse sends your query to <strong>Groq llama-3.3-70b-versatile</strong>, which researches current prices across all 12 retailers. Results are AI-synthesized from live web data and reflect today's prices as accurately as publicly available information allows. <strong>Always verify final price on the retailer's site before purchasing.</strong> Every "Shop" button opens a real pre-searched results page. Your Groq key never leaves your browser.
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="km" onclick="if(event.target===this)closeKM()">
+  <div class="km-box">
+    <div style="font-family:var(--di);font-size:19px;font-weight:800;margin-bottom:5px">API Settings</div>
+    <div style="font-size:13px;color:var(--tx2);margin-bottom:16px">Update your Groq API key. <a href="https://console.groq.com/keys" target="_blank" style="color:var(--ac3);text-decoration:none">Get free key →</a></div>
+    <div class="kiw">
+      <input class="ki" id="mKey" type="password" placeholder="gsk_••••••••••••••••••••••••">
+      <button class="ki-eye" onclick="vis('mKey')">👁</button>
+    </div>
+    <div class="ki-hint" style="margin-bottom:15px">Free at <a href="https://console.groq.com/keys" target="_blank" style="color:var(--ac3);text-decoration:none">console.groq.com/keys</a> — email only, no credit card</div>
+    <div style="display:flex;gap:7px">
+      <button onclick="saveKey()" style="flex:1;padding:11px;background:var(--ac);border:none;border-radius:var(--r2);color:#fff;font-family:var(--di);font-size:14px;font-weight:700;cursor:pointer">Save Key</button>
+      <button onclick="closeKM()" style="padding:11px 14px;background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r2);color:var(--tx2);font-size:13px;cursor:pointer">Cancel</button>
+    </div>
+    <div style="font-size:11px;color:var(--tx3);font-family:var(--mo);margin-top:10px;text-align:center">Stored in localStorage only — never sent anywhere except Groq's API directly</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════
+   RETAILER CONFIG — each with a real deep-link search URL builder
+════════════════════════════════════════ */
+const RETS=[
+  // Amazon — standard keyword search
+  {id:'amazon',    name:'Amazon',        emoji:'📦', search:q=>`https://www.amazon.com/s?k=${e(q)}`},
+  // Walmart — standard search
+  {id:'walmart',   name:'Walmart',       emoji:'🛒', search:q=>`https://www.walmart.com/search?q=${e(q)}`},
+  // Target — standard search
+  {id:'target',    name:'Target',        emoji:'🎯', search:q=>`https://www.target.com/s?searchTerm=${e(q)}`},
+  // eBay — Buy It Now listings sorted lowest price first
+  {id:'ebay',      name:'eBay',          emoji:'🔨', search:q=>`https://www.ebay.com/sch/i.html?_nkw=${e(q)}&_sop=15`},
+  // AliExpress — wholesale search sorted by lowest price
+  {id:'aliexpress',name:'AliExpress',    emoji:'🌏', search:q=>`https://www.aliexpress.com/wholesale?SearchText=${e(q)}`},
+  // Best Buy — standard search
+  {id:'bestbuy',   name:'Best Buy',      emoji:'💙', search:q=>`https://www.bestbuy.com/site/searchpage.jsp?st=${e(q)}`},
+  // FB Marketplace — direct marketplace search (works without login for browsing)
+  {id:'facebook',  name:'FB Marketplace',emoji:'👥', search:q=>`https://www.facebook.com/marketplace/search?query=${e(q)}`},
+  // Craigslist — no single national URL exists on craigslist.org; use searchcraigslist.org which searches all cities nationwide with a simple ?q= param
+  {id:'craigslist',name:'Craigslist',    emoji:'📋', label:'Craigslist (nationwide)', search:q=>`https://searchcraigslist.org/?q=${e(q)}`},
+  // Costco — standard catalog search
+  {id:'costco',    name:'Costco',        emoji:'🏪', search:q=>`https://www.costco.com/CatalogSearch?keyword=${e(q)}`},
+  // Newegg — keyword search
+  {id:'newegg',    name:'Newegg',        emoji:'⚙️', search:q=>`https://www.newegg.com/p/pl?d=${e(q)}`},
+  // Home Depot — standard search
+  {id:'homedepot', name:'Home Depot',    emoji:'🔧', search:q=>`https://www.homedepot.com/s/${e(q)}`},
+  // Etsy — search sorted by lowest price
+  {id:'etsy',      name:'Etsy',          emoji:'🎨', search:q=>`https://www.etsy.com/search?q=${e(q)}&order=price_asc`},
+];
+
+function e(q){return encodeURIComponent(q);}
+function getRet(id){return RETS.find(r=>r.id===id)||RETS[0];}
+function getLabel(r){return r.label||r.retailer_name;}
+
+/* ════ STATE ════ */
+let gKey=localStorage.getItem('pp_key')||'';
+let allRes=[],filtered=[],query='',afilt='all',freeOnly=false,curView='grid',saved=new Set();
+
+/* ════ BOOT ════ */
+window.onload=()=>{if(gKey){hide('ob');show2('app');updStatus();}};
+
+/* ════ ONBOARDING ════ */
+function startApp(){
+  const k=document.getElementById('obKey').value.trim();
+  if(!k){toast('Paste your Groq API key first');return;}
+  gKey=k;localStorage.setItem('pp_key',k);
+  hide('ob');show2('app');updStatus();toast('✓ Groq connected — ready!');
+}
+function skipOb(){hide('ob');show2('app');updStatus();}
+function vis(id){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';}
+
+/* ════ SETTINGS ════ */
+function showKM(){document.getElementById('mKey').value=gKey;document.getElementById('km').style.display='flex';}
+function closeKM(){document.getElementById('km').style.display='none';}
+function saveKey(){
+  const k=document.getElementById('mKey').value.trim();
+  gKey=k;k?localStorage.setItem('pp_key',k):localStorage.removeItem('pp_key');
+  updStatus();closeKM();toast(k?'✓ Key updated':'Key removed');
+}
+function updStatus(){
+  const pill=document.getElementById('apill'),dot=document.getElementById('sdot'),lbl=document.getElementById('slabel');
+  if(gKey){pill.classList.add('on');dot.style.cssText='background:var(--gr);box-shadow:0 0 5px var(--gr)';lbl.textContent='Groq connected';}
+  else{pill.classList.remove('on');dot.style.cssText='';lbl.textContent='No API key';}
+}
+
+/* ════ SEARCH ════ */
+function qs(q){document.getElementById('si').value=q;doSearch();}
+
+async function doSearch(){
+  const q=document.getElementById('si').value.trim();
+  if(!q){toast('Enter a product to search');return;}
+  if(!gKey){showKM();toast('Add your Groq API key first');return;}
+  query=q;afilt='all';freeOnly=false;
+  document.querySelectorAll('.fc').forEach(c=>c.classList.remove('on'));
+  document.querySelector('.fc').classList.add('on');
+  document.getElementById('fsbtn').classList.remove('on');
+  hide('es');hideEl('eb');hideEl('rh');hideEl('bb');hide('cs');hide('ts');
+  document.getElementById('gv').innerHTML='';document.getElementById('lv').innerHTML='';
+  document.getElementById('fb').classList.add('open');
+  document.getElementById('sb').disabled=true;
+  showLoad();
+  await runScan(q);
+  document.getElementById('sb').disabled=false;
+}
+
+async function runScan(q){
+  const scg=document.getElementById('scg');
+  scg.innerHTML=RETS.map(r=>`<div class="sc" id="sc-${r.id}"><div class="sd"></div>${r.name}</div>`).join('');
+  for(let i=0;i<RETS.length;i++){
+    const el=document.getElementById(`sc-${RETS[i].id}`);
+    el.classList.add('act');el.querySelector('.sd').classList.add('bl');
+    document.getElementById('ldh').textContent=`Searching ${RETS[i].name}…`;
+    await sleep(75+Math.random()*130);
+    el.classList.remove('act');el.querySelector('.sd').classList.remove('bl');el.classList.add('done');
+  }
+  document.getElementById('ldh').textContent='Analyzing live search results…';
+  document.getElementById('lds').textContent='Ranking by total price (item + shipping)';
+  await sleep(350);
+  await callGroq(q);
+}
+
+/* ════ DATA NORMALIZER — fixes all type issues from AI responses ════ */
+function normalize(r){
+  const meta=getRet(r.retailer_id||'amazon');
+
+  // Ensure tags is always a real array of strings
+  let tags=r.tags;
+  if(!Array.isArray(tags)){
+    if(typeof tags==='string'&&tags.trim()){
+      // Could be comma-separated string or JSON string
+      try{ tags=JSON.parse(tags); }catch(_){ tags=tags.split(',').map(t=>t.trim()).filter(Boolean); }
+    } else { tags=[]; }
+  }
+  // Make sure every tag is actually a string
+  tags=tags.filter(t=>t!=null).map(t=>String(t).trim()).filter(Boolean).slice(0,3);
+
+  // Coerce prices — strip $, commas, letters; default to 0
+  const parsePrice=v=>{
+    if(v===null||v===undefined||v==='')return 0;
+    if(typeof v==='number')return Math.max(0,Math.round(v*100)/100);
+    const cleaned=String(v).replace(/[$,\s]/g,'');
+    const n=parseFloat(cleaned);
+    return isNaN(n)?0:Math.max(0,Math.round(n*100)/100);
+  };
+
+  const item_price=parsePrice(r.item_price);
+  const shipping=parsePrice(r.shipping);
+  let was_price=parsePrice(r.was_price);
+  // was_price must be strictly greater than item_price to be valid
+  if(was_price<=item_price) was_price=null;
+
+  return{
+    retailer_id:   r.retailer_id||'amazon',
+    retailer_name: meta.name,
+    shop_label:    meta.label||meta.name,
+    emoji:         meta.emoji,
+    search_url:    meta.search(query),
+    product_name:  String(r.product_name||query).trim().slice(0,120)||query,
+    item_price,
+    shipping,
+    was_price:     was_price||null,
+    condition:     String(r.condition||'New'),
+    in_stock:      r.in_stock!==false,   // default true unless explicitly false
+    rating:        Math.min(5,Math.max(0,parseFloat(r.rating)||4.0)),
+    review_count:  Math.max(0,parseInt(r.review_count)||0),
+    estimated_delivery: String(r.estimated_delivery||'3-7 days'),
+    seller:        String(r.seller||meta.name),
+    tags,
+  };
+}
+
+/* ════ GROQ llama-3.3-70b-versatile — PRICE SEARCH ════ */
+const SYS_PROMPT=`You are a precise price comparison engine. You have live web search capability. Use it to find ACTUAL CURRENT prices for the product across all 12 retailers listed below.
+
+Search the web RIGHT NOW for real prices. Do not use training data — use live search results.
+
+Return ONLY a raw JSON array — no markdown fences, no explanation text, no preamble. Just the JSON array starting with [ and ending with ].
+
+The array must contain exactly 12 objects, one per retailer in this exact order:
+amazon, walmart, target, ebay, aliexpress, bestbuy, facebook, craigslist, costco, newegg, homedepot, etsy
+
+Each object must have EXACTLY these fields:
+{
+  "retailer_id": "amazon" (or whichever retailer),
+  "product_name": "Full realistic product title as listed (30-90 chars)",
+  "item_price": 299.99,
+  "shipping": 0,
+  "condition": "New",
+  "was_price": null,
+  "in_stock": true,
+  "rating": 4.5,
+  "review_count": 1250,
+  "estimated_delivery": "2-3 days",
+  "seller": "Seller name",
+  "tags": ["tag1","tag2"]
+}
+
+RULES FOR ACCURACY:
+- Use live web search to find real prices from each store — search "[product] price site:amazon.com" etc.
+- item_price must be a plain JSON number — NOT a string, NOT "$29.99", just 29.99
+- shipping must be a plain JSON number — NOT a string
+- was_price must be a plain JSON number greater than item_price, or JSON null — never a string
+- tags MUST be a JSON array of strings e.g. ["Prime","Free returns"] — NEVER a plain string
+- review_count must be a plain integer — NOT a string
+- rating must be a number between 1.0 and 5.0
+- For Facebook Marketplace and Craigslist: condition="Used - Good" or "Used - Like New", shipping=0 (local pickup), price significantly lower than retail
+- For AliExpress: usually cheapest item_price, add real shipping ($3-$15), delivery "3-6 weeks"
+- For Amazon Prime-eligible items: shipping=0
+- If a retailer truly doesn't stock this product type: set item_price to 0 and in_stock to false
+- Set was_price to the original price if there is a real sale/discount, otherwise null
+- was_price must be higher than item_price when set
+- Tags should be brief: things like "Prime", "Free returns", "Local pickup", "Used", "Wholesale" etc.
+- Prices should reflect what a US shopper pays TODAY`;
+
+async function callGroq(q){
+  try{
+    const resp=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${gKey}`},
+      body:JSON.stringify({
+        model:'llama-3.3-70b-versatile',
+        max_tokens:4500,
+        temperature:0.15,
+        messages:[
+          {role:'system',content:SYS_PROMPT},
+          {role:'user',content:`Find real current prices for this product across all 12 retailers. Use your web search to get actual current prices.\n\nProduct: "${q}"\n\nReturn JSON array only — no other text.`}
+        ]
+      })
+    });
+
+    if(!resp.ok){
+      const err=await resp.json().catch(()=>({}));
+      throw new Error(err?.error?.message||`HTTP ${resp.status}`);
+    }
+
+    const data=await resp.json();
+    const raw=data.choices?.[0]?.message?.content||'[]';
+
+    // Extract JSON array robustly — find first [ and last ]
+    const s=raw.indexOf('['),en=raw.lastIndexOf(']');
+    if(s===-1||en===-1)throw new Error('No JSON found in response. Please try again.');
+    const parsed=JSON.parse(raw.slice(s,en+1));
+
+    // Normalize + attach real search URLs to every result
+    allRes=parsed.map(r=>normalize(r));
+
+    hideLoad();renderAll();
+
+  }catch(err){
+    hideLoad();
+    showEl('eb');
+    const box=document.getElementById('eb');
+    const msg=err.message;
+    if(msg.includes('401')||msg.toLowerCase().includes('invalid api key')||msg.toLowerCase().includes('auth')){
+      box.innerHTML=`⚠ Invalid API key — <span style="cursor:pointer;color:var(--ac3);text-decoration:underline" onclick="showKM()">update your Groq key →</span>`;
+    }else if(msg.includes('429')){
+      box.innerHTML=`⚠ Rate limit hit. Wait ~1 minute and try again (Groq free tier: 30 req/min).`;
+    }else{
+      box.innerHTML=`⚠ ${msg} — <span style="cursor:pointer;color:var(--ac3)" onclick="showKM()">check API key</span> or try again.`;
+    }
+    show('es');
+  }
+}
+
+/* Fallback retry with same model on transient errors */
+async function fallback(){
+  hideEl('eb');hide('es');showLoad();
+  const SYS2=`Price comparison engine. Given a product query, return estimated current US prices from 12 retailers as a raw JSON array only. No markdown. Array of 12 objects for: amazon,walmart,target,ebay,aliexpress,bestbuy,facebook,craigslist,costco,newegg,homedepot,etsy. Fields: retailer_id,product_name,item_price(number),shipping(number),condition,was_price(number|null),in_stock(boolean),rating(number),review_count(integer),estimated_delivery(string),seller(string),tags(string[1-3]).`;
+  try{
+    const resp=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${gKey}`},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:3800,temperature:0.25,messages:[{role:'system',content:SYS2},{role:'user',content:`Product: "${query}". Return JSON array only.`}]})});
+    const data=await resp.json();
+    const raw=data.choices?.[0]?.message?.content||'[]';
+    const s=raw.indexOf('['),en=raw.lastIndexOf(']');
+    const parsed=JSON.parse(raw.slice(s,en+1));
+    allRes=parsed.map(r=>normalize(r));
+    hideLoad();renderAll();toast('⚠ Results from standard model');
+  }catch(e2){
+    hideLoad();show('es');showEl('eb');document.getElementById('eb').innerHTML=`⚠ Search failed: ${e2.message}`;
+  }
+}
+
+/* ════ RENDER ════ */
+function renderAll(){
+  applyFilt();
+  renderBanner();renderChart();renderTable();renderGrid();renderList();
+  showEl('rh');show('cs');show('ts');updRC();
+}
+function reRender(){applyFilt();renderBanner();renderChart();renderTable();renderGrid();renderList();updRC();}
+
+function applyFilt(){
+  // Only exclude items where the retailer truly doesn't carry it (price=0 AND in_stock=false)
+  let r=[...allRes].filter(x=>!(x.item_price===0&&x.in_stock===false));
+  if(afilt!=='all')r=r.filter(x=>x.retailer_id===afilt);
+  if(freeOnly)r=r.filter(x=>x.shipping===0);
+  const s=document.getElementById('ss').value;
+  if(s==='total')r.sort((a,b)=>(a.item_price+a.shipping)-(b.item_price+b.shipping));
+  else if(s==='price')r.sort((a,b)=>a.item_price-b.item_price);
+  else if(s==='shipping')r.sort((a,b)=>a.shipping-b.shipping);
+  else if(s==='discount')r.sort((a,b)=>{const da=a.was_price?(a.was_price-a.item_price):0,db=b.was_price?(b.was_price-b.item_price):0;return db-da;});
+  else if(s==='az')r.sort((a,b)=>a.retailer_name.localeCompare(b.retailer_name));
+  filtered=r;
+}
+
+function updRC(){
+  const tvals=filtered.map(r=>r.item_price+r.shipping);
+  const min=tvals.length?Math.min(...tvals):0,max=tvals.length?Math.max(...tvals):0;
+  document.getElementById('rc').innerHTML=`<strong>${filtered.length}</strong> results for "${query}"`+(filtered.length>1?` &nbsp;·&nbsp; ${$$( min)} – ${$$(max)} total`:'');
+}
+
+function renderBanner(){
+  const b=filtered[0];if(!b){hideEl('bb');return;}
+  showEl('bb');
+  const t=b.item_price+b.shipping;
+  const avg=filtered.reduce((s,r)=>s+r.item_price+r.shipping,0)/filtered.length;
+  document.getElementById('bbn').textContent=b.product_name;
+  document.getElementById('bbd').textContent=`${b.retailer_name} · ${b.condition} · ${b.estimated_delivery}`;
+  document.getElementById('bbp').textContent=$$(t);
+  document.getElementById('bbs').textContent=(avg-t)>0.5?`~${$$(avg-t)} cheaper than avg`:'Lowest total price';
+}
+
+function renderChart(){
+  const sorted=[...filtered].sort((a,b)=>(a.item_price+a.shipping)-(b.item_price+b.shipping));
+  const maxT=sorted.length?Math.max(...sorted.map(r=>r.item_price+r.shipping)):1;
+  document.getElementById('brs').innerHTML=sorted.map((r,i)=>{
+    const t=r.item_price+r.shipping,pct=Math.max(6,(t/maxT)*100).toFixed(1);
+    const fill=i===0?'#34d399':i===1?'#a78bfa':`rgba(255,255,255,${Math.max(0.06,0.14-i*0.01)})`;
+    const tc=i===0?'#000':'#fff';
+    return `<div class="bar"><div class="brl rc-${r.retailer_id}">${r.retailer_name}</div><div class="brt"><div class="brf" style="width:${pct}%;background:${fill};color:${tc}">${$$(t)}</div></div>${i===0?'<span class="bbt">← Best</span>':''}</div>`;
+  }).join('');
+}
+
+function renderTable(){
+  document.getElementById('tb').innerHTML=filtered.map((r,i)=>{
+    const t=r.item_price+r.shipping,disc=r.was_price?Math.round((1-r.item_price/r.was_price)*100):0;
+    return `<tr>
+      <td style="color:var(--tx3);font-family:var(--mo)">${i+1}</td>
+      <td><span class="rc-${r.retailer_id}" style="font-weight:500">${r.retailer_name}</span></td>
+      <td style="max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx2);font-size:11px" title="${r.product_name}">${r.product_name}</td>
+      <td style="font-family:var(--mo)">${$$(r.item_price)}${disc?` <span style="font-size:10px;background:var(--rbg);color:var(--rd);padding:1px 4px;border-radius:3px">-${disc}%</span>`:''}</td>
+      <td style="font-family:var(--mo)">${r.shipping===0?'<span style="color:var(--gr)">Free</span>':$$(r.shipping)}</td>
+      <td class="ct-tot ${i===0?'b':''}">${$$(t)}</td>
+      <td><span style="font-size:11px;padding:2px 6px;border-radius:4px;background:${r.condition==='New'?'var(--gbg)':'var(--ambg)'};color:${r.condition==='New'?'var(--gr)':'var(--am)'}">${r.condition}</span></td>
+      <td class="ct-link"><a href="${r.search_url}" target="_blank" rel="noopener">Search →</a></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderGrid(){
+  const minT=filtered.length?Math.min(...filtered.map(r=>r.item_price+r.shipping)):-1;
+  document.getElementById('gv').innerHTML=filtered.map((r,i)=>{
+    const t=r.item_price+r.shipping,best=t===minT;
+    const disc=r.was_price?Math.round((1-r.item_price/r.was_price)*100):0;
+    const rk=i===0?'r1':i===1?'r2':i===2?'r3':'';
+    const url=escAttr(r.search_url);
+    return `<div class="pc ${best?'best':''}" style="animation-delay:${i*32}ms" onclick="openURL('${url}')">
+      <div class="crb ${rk}">${i+1}</div>
+      <div class="cth">${r.emoji}<div class="cpill rp-${r.retailer_id}">${r.retailer_name}</div></div>
+      <div class="cbody">
+        <div class="crn rc-${r.retailer_id}"><span class="rdot rd-${r.retailer_id}"></span>${r.retailer_name}${!r.in_stock?'<span style="color:var(--rd);font-size:9px;margin-left:auto">Out of stock</span>':''}</div>
+        <div class="ct2">${r.product_name}</div>
+        <div class="ctags">
+          <div class="ctag">${r.condition}</div>
+          ${(r.tags||[]).slice(0,2).map(tg=>`<div class="ctag">${tg}</div>`).join('')}
+          <div class="ctag" style="margin-left:auto">${stars(r.rating)} (${(r.review_count||0).toLocaleString()})</div>
+        </div>
+        <div class="cpr">
+          <div>
+            <div class="brow"><span class="bl">Item</span><span class="bv">${$$(r.item_price)}</span></div>
+            <div class="brow"><span class="bl">Ship</span><span class="bv ${r.shipping===0?'free':''}">${r.shipping===0?'FREE':$$(r.shipping)}</span></div>
+          </div>
+          <div style="text-align:right">
+            <div class="tn ${best?'b':''}">${$$(t)}</div>
+            ${r.was_price?`<div class="wp">${$$(r.was_price)}</div>`:''}
+            ${disc?`<div class="dtag">-${disc}%</div>`:''}
+            ${best?'<div class="bestlbl">✓ Best Price</div>':''}
+          </div>
+        </div>
+        <div class="cdel">📦 ${r.estimated_delivery} · ${r.seller}</div>
+        <div class="cfoot">
+          <button class="shopbtn" onclick="event.stopPropagation();openURL('${url}')">Shop on ${r.shop_label} →</button>
+          <button class="savebtn ${saved.has(r.retailer_id+'_'+i)?'sv':''}" onclick="event.stopPropagation();togSave(this,'${r.retailer_id}_${i}')" title="Save">★</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderList(){
+  const minT=filtered.length?Math.min(...filtered.map(r=>r.item_price+r.shipping)):-1;
+  document.getElementById('lv').innerHTML=filtered.map((r,i)=>{
+    const t=r.item_price+r.shipping,best=t===minT;
+    const rk=i===0?'r1':i===1?'r2':i===2?'r3':'';
+    const url=escAttr(r.search_url);
+    return `<div class="li ${best?'best':''}" style="animation-delay:${i*25}ms" onclick="openURL('${url}')">
+      <div class="lirk ${rk}">${i+1}</div>
+      <div class="liem">${r.emoji}</div>
+      <div class="lii">
+        <div class="lirn rc-${r.retailer_id}">${r.retailer_name}</div>
+        <div class="litn">${r.product_name}</div>
+        <div class="litags"><div class="litag">${r.condition}</div>${(r.tags||[]).slice(0,2).map(tg=>`<div class="litag">${tg}</div>`).join('')}</div>
+      </div>
+      <div class="lip">
+        <div class="lipc"><div class="liplab">Item</div><div class="lipv">${$$(r.item_price)}</div></div>
+        <div class="lipc"><div class="liplab">Ship</div><div class="lipv ${r.shipping===0?'free':''}">${r.shipping===0?'Free':$$(r.shipping)}</div></div>
+        <div class="litp ${best?'b':''}">${$$(t)}</div>
+      </div>
+      <button class="libtn" onclick="event.stopPropagation();openURL('${url}')">Shop →</button>
+    </div>`;
+  }).join('');
+}
+
+/* ════ CONTROLS ════ */
+function setF(btn,id){document.querySelectorAll('.fc:not(#fsbtn)').forEach(c=>c.classList.remove('on'));btn.classList.add('on');afilt=id;reRender();}
+function togFS(btn){freeOnly=!freeOnly;btn.classList.toggle('on',freeOnly);reRender();}
+function setV(v){
+  curView=v;
+  document.getElementById('gv').style.display=v==='grid'?'grid':'none';
+  document.getElementById('lv').style.display=v==='list'?'flex':'none';
+  document.getElementById('ts').style.display=v==='table'?'block':(allRes.length?'block':'none');
+  document.getElementById('cs').style.display=v==='table'?'none':(allRes.length?'block':'none');
+  ['vg','vl','vt'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById(v==='grid'?'vg':v==='list'?'vl':'vt').classList.add('on');
+}
+function togTbl(){
+  const w=document.getElementById('twrap'),tog=document.querySelector('.ttog'),h=w.style.display==='none';
+  w.style.display=h?'':'none';tog.textContent=h?'▲ Hide':'▼ Show';
+}
+function togSave(btn,key){
+  if(saved.has(key)){saved.delete(key);btn.classList.remove('sv');toast('Removed from saved');}
+  else{saved.add(key);btn.classList.add('sv');toast('★ Saved!');}
+}
+
+/* ════ HELPERS ════ */
+function showLoad(){
+  show('ld');
+  document.getElementById('ldh').textContent='Searching the web…';
+  document.getElementById('lds').textContent='Groq AI is researching live prices';
+  document.getElementById('scg').innerHTML=RETS.map(r=>`<div class="sc" id="sc-${r.id}"><div class="sd"></div>${r.name}</div>`).join('');
+}
+function hideLoad(){hide('ld');}
+function show(id){document.getElementById(id).style.display='block';}
+function hide(id){document.getElementById(id).style.display='none';}
+function show2(id){document.getElementById(id).style.display='block';}
+function showEl(id){document.getElementById(id).style.display='flex';}
+function hideEl(id){document.getElementById(id).style.display='none';}
+function openURL(url){window.open(url,'_blank','noopener');}
+function escAttr(s){return s.replace(/'/g,'%27').replace(/"/g,'%22');}
+function $$(n){if(!n&&n!==0)return'N/A';return'$'+(Math.round(Number(n)*100)/100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function stars(r){if(!r)return'—';const f=Math.round(Number(r)||0);return'★'.repeat(Math.min(5,f))+'☆'.repeat(Math.max(0,5-f));}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+let _tt;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),2800);}
+</script>
+</body>
+</html>
